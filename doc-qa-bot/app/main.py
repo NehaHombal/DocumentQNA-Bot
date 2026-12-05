@@ -1,6 +1,7 @@
 # app/main.py
 from dotenv import load_dotenv
-
+#run
+# python -m uvicorn app.main:app --reload   
 load_dotenv()  # must run before importing modules that read GEMINI_API_KEY
 
 from fastapi import FastAPI, UploadFile, HTTPException, BackgroundTasks
@@ -10,6 +11,8 @@ from app.chunker import chunk_document
 from app.embeddings import get_embeddings_batch
 from app.rag import ask
 import io
+from pathlib import Path
+from fastapi.responses import FileResponse
 
 app = FastAPI(title="Document Q&A Bot")
 
@@ -17,6 +20,10 @@ app = FastAPI(title="Document Q&A Bot")
 @app.on_event("startup")
 def startup():
     init_db()
+
+@app.get("/")
+def root():
+    return FileResponse(Path(__file__).parent / "static" / "index.html")
 
 # Request/Response models
 class QuestionRequest(BaseModel):
